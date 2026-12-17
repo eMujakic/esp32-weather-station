@@ -1,0 +1,28 @@
+{
+  "Doxygen function comment (full)": {
+    "scope": "c,cpp",
+    "prefix": "doxy",
+    "body": [
+      "/**",
+      " * @brief ${1:TODO}",
+      " *",
+      " * @details",
+      " * ${2:TODO}",
+      " *",
+      " * @param[in]  ${3:TODO}         ${4:TODO}",
+      " * @param[out] ${5:TODO}         ${6:TODO}",
+      " * @param[in,out] ${7:TODO}      ${8:TODO}",
+      " *",
+      " * @return ${9:TODO Description of return value.}",
+      " * @retval ${10:TODO}   ${11:TODO}",
+      " *",
+      " * @pre  ${14:TODO Any preconditions required before calling.}",
+      " * @post ${15:TODO Any postconditions guaranteed after execution.}",
+      " * @note ${16:TODO}",
+      " * @warning ${17:TODO Optional warning about side effects or blocking behavior.}",
+      " */",
+    //   "$0"
+    ],
+    "description": "Insert a full Doxygen function comment"
+  }
+}

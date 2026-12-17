@@ -38,7 +38,7 @@ dependencies:
       require: private
       version: '>=4.0'
     source:
-      registry_url: https://components.espressif.com
+      registry_url: https://components.espressif.com/
       type: service
     version: 1.5.2
   idf:
@@ -47,7 +47,8 @@ dependencies:
     version: 6.1.1
 direct_dependencies:
 - espressif/bme280
+- espressif/i2c_bus
 - idf
-manifest_hash: be836e2dde4b8b11157299d633d8eca7ca510fd721014a71400ee21eca88cfa2
+manifest_hash: 212e3955ef42754f2f8b4a76eed16da0028833c2290d55d5f7b26305e70ebdc2
 target: esp32s3
 version: 3.0.0

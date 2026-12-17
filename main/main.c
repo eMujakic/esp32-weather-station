@@ -1,11 +1,7 @@
-#include <cstdio>
 #include "nvs_flash.h"
 #include "esp_err.h"
 
-namespace
-{
-    constexpr char TAG[] = "MAIN";
-}
+static const char *TAG = "MAIN";
 
 static void app_init_flash()
 {
@@ -18,7 +14,7 @@ static void app_init_flash()
     ESP_ERROR_CHECK(err);
 }
 
-extern "C" void app_main(void)
+void app_main(void)
 {
     app_init_flash();
 }
