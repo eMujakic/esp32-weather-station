@@ -3,7 +3,7 @@
     "scope": "c,cpp",
     "prefix": "doxy",
     "body": [
-      "/**",
+      "/*****************************************************************",
       " * @brief ${1:TODO}",
       " *",
       " * @details",
@@ -18,9 +18,11 @@
       " *",
       " * @pre  ${14:TODO Any preconditions required before calling.}",
       " * @post ${15:TODO Any postconditions guaranteed after execution.}",
+      " *",
       " * @note ${16:TODO}",
+      " *",
       " * @warning ${17:TODO Optional warning about side effects or blocking behavior.}",
-      " */",
+      " *****************************************************************/",
     //   "$0"
     ],
     "description": "Insert a full Doxygen function comment"

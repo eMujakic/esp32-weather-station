@@ -1,9 +1,10 @@
 #include "nvs_flash.h"
 #include "esp_err.h"
+#include "board_manager.h"
 
 static const char *TAG = "MAIN";
 
-static void app_init_flash()
+static void app_init_flash(void)
 {
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND)
@@ -17,4 +18,7 @@ static void app_init_flash()
 void app_main(void)
 {
     app_init_flash();
+    
+    // initialize hardware buses
+    ESP_ERROR_CHECK(board_manager_init());
 }

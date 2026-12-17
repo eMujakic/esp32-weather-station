@@ -1,0 +1,68 @@
+menu "Board Manager Configuration"
+
+    menu "I2C Bus Configuration"
+        # I2C Port configuration
+        config BOARD_I2C_PORT
+            int "I2C port number"
+            range 0 1
+            default 0
+
+        # I2C pull-up configuration
+        config BOARD_I2C_INTERNAL_PULLUPS
+            bool "I2C internal pull-up resistors"
+            default n
+
+        # I2C SDA Pin configuration
+        config BOARD_I2C_SDA_PIN
+            int "I2C SDA pin number"
+            # TODO: make this dependant on build-target
+            range 0 48
+            default 8
+
+        # I2C SCL Pin configuration
+        config BOARD_I2C_SCL_PIN
+            int "I2C SCL pin number"
+            # TODO: make this dependant on build-target
+            range 0 48
+            default 9
+        
+        # I2C Clock Speed configuration
+        config BOARD_I2C_FREQ_HZ
+            int "I2C clock frequency (Hz)"
+            range 10000 400000
+            default 100000
+    endmenu
+
+    menu "SPI Bus Configuration"
+        # SPI peripheral number
+        config BOARD_SPI_NUM
+            int "SPI peripheral number (2=SPI2, 3=SPI3)"
+            range 2 3
+            default 2
+        # SPI SCLK Pin
+        config BOARD_SPI_SCLK_PIN
+            int "SPI SCLK pin number"
+            range 0 48
+            default 12
+
+        # SPI MOSI Pin
+        config BOARD_SPI_MOSI_PIN
+            int "SPI MOSI pin number"
+            range 0 48
+            default 11
+
+        # SPI MISO pin
+        config BOARD_SPI_MISO_PIN
+            int "SPI MISO pin number"
+            range -1 48
+            default 13
+            help
+                Select -1 to disable input.
+
+        # SPI max transfer size (bytes)
+        config BOARD_SPI_MAX_TRANSFER
+            int "SPI max transfer size (bytes)"
+            default 40960
+    endmenu
+    
+endmenu
