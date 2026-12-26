@@ -22,11 +22,4 @@ void app_main(void)
     
     // initialize hardware buses
     ESP_ERROR_CHECK(board_manager_init());
-
-    // initialize sensors
-    esp_err_t err = sensor_manager_init(board_manager_get_i2c_bus());
-    if (err != ESP_OK) // handle sensor errors without exiting
-    {
-        ESP_LOGW(TAG, "Sensor init failed (%s); will retry during runtime", esp_err_to_name(err));
-    }
 }
