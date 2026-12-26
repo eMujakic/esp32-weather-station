@@ -1,7 +1,6 @@
 #include "nvs_flash.h"
 #include "esp_err.h"
 #include "board_manager.h"
-#include "sensor_manager.h"
 #include "esp_log.h"
 
 static const char *TAG = "MAIN";

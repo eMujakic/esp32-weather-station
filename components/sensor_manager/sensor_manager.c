@@ -96,6 +96,21 @@ esp_err_t sensor_manager_init(i2c_bus_handle_t i2c_bus)
     return ret;
 }
 
+esp_err_t sensor_manager_deinit(void)
+{
+    esp_err_t ret = ESP_OK;
+
+    if (bme280 != NULL)
+    {
+        ret = bme280_delete(&bme280);
+    }
+
+    s_i2c_bus = NULL;
+    s_bme280_fail_count = 0U;
+
+    return ret;
+}
+
 esp_err_t sensor_manager_read_bme280(bme280_reading_t *data)
 {
     if (data == NULL)

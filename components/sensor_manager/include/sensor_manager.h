@@ -47,6 +47,25 @@ extern "C" {
 esp_err_t sensor_manager_init(i2c_bus_handle_t i2c_bus);
 
 /*****************************************************************
+ * @brief Deinitializes the sensor manager.
+ *
+ * @details
+ * Deletes owned sensor handles, sets the internal I2C bus handle 
+ * copy to NULL, and resets any consecutive failure counters.
+ *
+ * @retval ESP_OK   All persistent state successfully de-initialized.
+ * @retval ESP_FAIL Failed to delete an owned sensor handle.
+ *
+ * @post Internal sensor handles are released, failure counters are reset
+ *       to zero, and sensor_manager_init() must be called again before
+ *       performing any sensor reads.
+ *
+ * @warning Not thread-safe. Ensure no other tasks are actively reading
+ *          from the sensor manager when calling this function.
+ *****************************************************************/
+esp_err_t sensor_manager_deinit(void);
+
+/*****************************************************************
  * @brief Reads temperature, pressure, and humidity data from BME280.
  *
  * @details
