@@ -14,6 +14,8 @@ static const char *TAG = "SENSOR_MANAGER";
 static bme280_handle_t bme280 = NULL;
 static i2c_bus_handle_t s_i2c_bus = NULL;
 
+static uint32_t s_bme280_fail_count = 0U;
+
 // ************ End Global Data ****************
 
 // ********************************************************************
@@ -92,4 +94,63 @@ esp_err_t sensor_manager_init(i2c_bus_handle_t i2c_bus)
     }
 
     return ret;
+}
+
+esp_err_t sensor_manager_read_bme280(bme280_reading_t *data)
+{
+    if (data == NULL)
+    {
+        ESP_LOGE(TAG, "Null data pointer in sensor_manager_read_bme280().");
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    if (s_i2c_bus == NULL)
+    {
+        ESP_LOGE(TAG, "Null I2C bus on sensor_manager_read_bme280().");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    // try to recover sensor
+    if (bme280 == NULL)
+    {
+        if (sensor_bme280_init() != ESP_OK)
+        {
+            ESP_LOGW(TAG, "Failed to recover BME280 sensor on read.");
+            return ESP_ERR_NOT_FOUND;
+        }
+        s_bme280_fail_count = 0U;
+    }
+
+    float temp;
+    float pressure;
+    float humidity;
+
+    // take measurement
+    esp_err_t err = bme280_take_forced_measurement(bme280);
+    if (err == ESP_OK) err = bme280_read_temperature(bme280, &temp);
+    if (err == ESP_OK) err = bme280_read_pressure(bme280, &pressure);
+    if (err == ESP_OK) err = bme280_read_humidity(bme280, &humidity);
+
+    // handle measurement errors
+    if (err != ESP_OK)
+    {
+        ESP_LOGW(TAG, "Failed to read BME280 data: (%s)", esp_err_to_name(err));
+
+        if(++s_bme280_fail_count >= BME280_MAX_FAILURES)
+        {
+            ESP_LOGE(TAG, "BME280 presumed disconnected. marking offline for re-init.");
+            bme280_delete(&bme280);
+            s_bme280_fail_count = 0U;
+        }
+
+        return err;
+    }
+
+    // update pointer
+    data->temp_c        = temp;
+    data->pres_hpa      = pressure / 100.0f;
+    data->humidity_pct  = humidity;
+    
+    s_bme280_fail_count = 0U;
+    return ESP_OK;
 }
