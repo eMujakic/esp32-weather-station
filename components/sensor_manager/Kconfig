@@ -1,0 +1,14 @@
+menu "Sensor Configuration"
+    menu "BME280 Configuration"
+        config SENSOR_BME280_ADDR
+            hex "BME280 I2C address"
+            range 0x76 0x77
+            default 0x76
+            help
+                On most BME280 breakout boards, SDO is pulled to GND,
+                resulting in an I2C address of 0x76. Pulling SDO high
+                makes the I2C address 0x77.
+        
+    endmenu
+    
+endmenu
