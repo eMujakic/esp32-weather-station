@@ -1,6 +1,5 @@
 #pragma once
 
-#include "i2c_bus.h"
 #include "esp_err.h"
 
 #define BME280_MAX_FAILURES 3U
@@ -22,29 +21,24 @@ extern "C" {
 #endif
 
 /*****************************************************************
- * @brief Initializes the sensor manager and all managed sensors.
+ * @brief Initializes the sensor manager.
  *
  * @details
- * Stores the passed I2C bus handle for runtime operations and
- * recovery, then initializes and configures each managed sensor.
- * If a sensor fails to initialize, the bus handle remains saved
- * for future re-initialization attempts.
+ * Retrieves and stores the shared I2C bus handle from the board
+ * manager for runtime operations and recovery. Individual sensors
+ * are lazily initialized on their first read.
  *
- * @param[in] i2c_bus   Handle to I2C bus where sensors are
- *                      connected.
+ * @retval ESP_OK                Sensor manager initialized successfully.
+ * @retval ESP_ERR_INVALID_STATE Failed to obtain a valid I2C bus handle
+ *                               from the board manager.
  *
- * @return ESP_OK               All sensors were initialized sucessfully.
- * @retval ESP_ERR_INVALID_ARG  A null I2C bus handle was passed.
- *         ESP_FAIL             One or more sensors failed to initialize
- *                              or configure.
+ * @pre     board_manager_init() must be called prior to calling this
+ *          function.
  *
- * @pre     i2c_bus must be a valid, initialized i2c bus handle.
- *
- * @warning Not thread-safe: multiple-init guards are not mutex-
- *          protected. Call once from a single context during
- *          startup
+ * @warning Not thread-safe. Call once from a single context during
+ *          startup before any runtime read operations begin.
  *****************************************************************/
-esp_err_t sensor_manager_init(i2c_bus_handle_t i2c_bus);
+esp_err_t sensor_manager_init(void);
 
 /*****************************************************************
  * @brief Deinitializes the sensor manager.
@@ -71,10 +65,11 @@ esp_err_t sensor_manager_deinit(void);
  * @details
  * Triggers a forced measurement on the BME280 and reads data.
  * 
- * If the sensor is offline, this function attempts reinitialization
- * before taking a measurement. After BME280_MAX_FAILURES consecutive
- * read errors, the sensor handle is deleted and marked offline for 
- * recovery on subsequent calls.
+ * If the sensor has not been initialized yet or is offline, this
+ * function attempts initialization/recovery before taking a
+ * measurement. After BME280_MAX_FAILURES consecutive read errors,
+ * the sensor handle is deleted and marked offline for recovery on
+ * subsequent calls.
  *
  * @param[out] data Pointer to struct to store weather data.
  *
@@ -82,8 +77,10 @@ esp_err_t sensor_manager_deinit(void);
  * @retval ESP_ERR_INVALID_ARG      @p data is NULL.
  * @retval ESP_ERR_INVALID_STATE    sensor_manager_init() has not been called.
  * @retval ESP_ERR_NOT_FOUND        Sensor is offline and recovery failed.
+ * @retval Other                    Propagated ESP-IDF / I2C driver error code
+ *                                  from the BME280 measurement or read calls.
  *
- * @pre     I2C bus and bme280 sensor must be initialized first.
+ * @pre     sensor_manager_init() must have succeeded.
  * @post    On ESP_OK, @p data holds fresh measurements and the internal
  *          failure count is reset to 0. On any error, @p data is left
  *          unmodified.

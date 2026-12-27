@@ -5,6 +5,7 @@
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_check.h"
+#include "board_manager.h"
 
 // tag for logging
 static const char *TAG = "SENSOR_MANAGER";
@@ -71,29 +72,18 @@ static esp_err_t sensor_bme280_init(void)
 // ********************* API IMPLEMENTATIONS *********************
 // ***************************************************************
 
-esp_err_t sensor_manager_init(i2c_bus_handle_t i2c_bus)
+esp_err_t sensor_manager_init(void)
 {
-    if (i2c_bus == NULL)
+    // save i2c bus handle
+    s_i2c_bus = board_manager_get_i2c_bus();
+
+    if (s_i2c_bus == NULL)
     {
         ESP_LOGE(TAG, "Null I2C bus in init.");
-        return ESP_ERR_INVALID_ARG;
+        return ESP_ERR_INVALID_STATE;
     }
 
-    // save i2c bus handle
-    s_i2c_bus = i2c_bus;
-
-    // value to return to caller
-    esp_err_t ret = ESP_OK;
-
-    // initialize BME280
-    esp_err_t err = sensor_bme280_init();
-    if (err != ESP_OK)
-    {
-        ESP_LOGW(TAG, "Failed to initialize BME280: (%s)", esp_err_to_name(err));
-        ret = err;
-    }
-
-    return ret;
+    return ESP_OK;
 }
 
 esp_err_t sensor_manager_deinit(void)
