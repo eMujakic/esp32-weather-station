@@ -75,6 +75,36 @@ esp_err_t telemetry_manager_init(void);
  *****************************************************************/
 esp_err_t telemetry_manager_start(void);
 
+/*****************************************************************
+ * @brief Retrieve a thread-safe copy of the latest telemetry snapshot.
+ *
+ * @details
+ * Copies the internal telemetry snapshot into the caller-provided
+ * structure inside a critical section to guarantee a consistent,
+ * tear-free read while the background telemetry task updates it.
+ *
+ * @param[out] snapshot  Pointer to a caller-allocated
+ *                       telemetry_snapshot_t structure to populate.
+ *
+ * @retval ESP_OK                Snapshot successfully copied.
+ * @retval ESP_ERR_INVALID_STATE Telemetry manager is not initialized.
+ * @retval ESP_ERR_INVALID_ARG   @p snapshot is NULL.
+ *
+ * @pre  telemetry_manager_init() must have been called successfully.
+ * @post On ESP_OK, @p *snapshot holds a consistent copy of the
+ *       latest telemetry state.
+ *
+ * @note Thread-safe; may be called concurrently from multiple tasks.
+ *       Callers should inspect @c has_valid_data and @c sensor_online
+ *       before using the sensor readings.
+ * 
+ * @note This function returns cached data and does not perform any I2C
+ *       transactions.
+ *
+ * @warning Not safe to call from an ISR.
+ *****************************************************************/
+esp_err_t telemetry_manager_get_snapshot(telemetry_snapshot_t *snapshot);
+
 #ifdef __cplusplus
 }
 #endif

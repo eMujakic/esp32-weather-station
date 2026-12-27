@@ -3,6 +3,7 @@
 #include "board_manager.h"
 #include "esp_log.h"
 #include "telemetry_manager.h"
+#include "freertos/FreeRTOS.h"
 
 static const char *TAG = "MAIN";
 

@@ -142,3 +142,24 @@ esp_err_t telemetry_manager_start(void)
     ESP_LOGI(TAG, "Successfully created telemetry task.");
     return ESP_OK;
 }
+
+esp_err_t telemetry_manager_get_snapshot(telemetry_snapshot_t *snapshot)
+{
+    if (!s_initialized)
+    {
+        ESP_LOGE(TAG, "Telemetry manager not initialized before calling telemetry_manager_get_snapshot().");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    if(snapshot == NULL)
+    {
+        ESP_LOGW(TAG, "NULL pointer passed to telemetry_manager_get_snapshot().");
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    taskENTER_CRITICAL(&s_snapshot_lock);
+    *snapshot = s_snapshot;
+    taskEXIT_CRITICAL(&s_snapshot_lock);
+
+    return ESP_OK;
+}
