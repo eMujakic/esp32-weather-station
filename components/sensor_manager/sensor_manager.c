@@ -83,6 +83,9 @@ esp_err_t sensor_manager_init(void)
         return ESP_ERR_INVALID_STATE;
     }
 
+    // log success
+    ESP_LOGI(TAG, "Sensor manager initialized.");
+
     return ESP_OK;
 }
 

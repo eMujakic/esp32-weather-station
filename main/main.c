@@ -2,6 +2,7 @@
 #include "esp_err.h"
 #include "board_manager.h"
 #include "esp_log.h"
+#include "telemetry_manager.h"
 
 static const char *TAG = "MAIN";
 
@@ -22,4 +23,7 @@ void app_main(void)
     
     // initialize hardware buses
     ESP_ERROR_CHECK(board_manager_init());
+
+    // initialize telemetry manager component
+    ESP_ERROR_CHECK(telemetry_manager_init());
 }
