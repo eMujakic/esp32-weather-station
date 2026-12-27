@@ -105,6 +105,8 @@ esp_err_t telemetry_manager_start(void);
  *****************************************************************/
 esp_err_t telemetry_manager_get_snapshot(telemetry_snapshot_t *snapshot);
 
+// TODO: add stop/deinit APIs
+
 #ifdef __cplusplus
 }
 #endif

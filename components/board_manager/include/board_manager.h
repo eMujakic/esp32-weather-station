@@ -75,6 +75,8 @@ i2c_bus_handle_t board_manager_get_i2c_bus(void);
  *****************************************************************/
 spi_host_device_t board_manager_get_spi_bus(void);
 
+// TODO: add deinit API
+
 #ifdef __cplusplus
 }
 #endif
