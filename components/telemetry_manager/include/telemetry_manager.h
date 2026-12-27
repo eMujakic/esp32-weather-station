@@ -49,6 +49,32 @@ extern "C" {
  *****************************************************************/
 esp_err_t telemetry_manager_init(void);
 
+/*****************************************************************
+ * @brief Starts the background telemetry polling task.
+ *
+ * @details
+ * Creates and schedules the FreeRTOS task responsible for periodically
+ * reading sensor data and updating the cached telemetry snapshot.
+ * This function is idempotent—if the task is already running, a warning
+ * is logged and ESP_OK is returned without creating a duplicate task.
+ *
+ * @retval ESP_OK                Telemetry task created successfully
+ *                               (or already running).
+ * @retval ESP_ERR_INVALID_STATE telemetry_manager_init() has not been
+ *                               called successfully.
+ * @retval ESP_ERR_NO_MEM        Failed to allocate resources for the
+ *                               FreeRTOS task.
+ *
+ * @pre  telemetry_manager_init() must have succeeded.
+ * @post On ESP_OK, the telemetry polling task is active and scheduled.
+ *
+ * @note Task stack size and priority are configured via APP_STACK_TELEMETRY
+ *       and APP_PRIORITY_TELEMETRY in app_tasks.h.
+ *
+ * @warning Not thread-safe. Call from a single startup context.
+ *****************************************************************/
+esp_err_t telemetry_manager_start(void);
+
 #ifdef __cplusplus
 }
 #endif
