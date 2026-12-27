@@ -6,6 +6,8 @@
 #include "esp_log.h"
 #include "stdbool.h"
 #include "app_tasks.h"    
+#include "esp_timer.h"
+#include "sdkconfig.h"
 
 // tag for logging
 static const char *TAG = "TELEMETRY_MANAGER";
@@ -25,6 +27,59 @@ static TaskHandle_t s_task_handle = NULL;
 // ********************************************************************
 
 
+
+// ********************************************************************
+// ************************** FreeRTOS TASKS **************************
+// ********************************************************************
+
+static void telemetry_task(void *arg)
+{
+    (void)arg;
+
+    bme280_reading_t reading = {0};
+    TickType_t last_wake = xTaskGetTickCount();
+    bool was_online = false;
+
+    while(1)
+    {
+        esp_err_t ret = sensor_manager_read_bme280(&reading);
+        int64_t timestamp = esp_timer_get_time();
+
+        taskENTER_CRITICAL(&s_snapshot_lock);
+
+        if (ret != ESP_OK)
+        {
+            s_snapshot.sensor_online = false;
+        }
+        else
+        {
+            s_snapshot.temp_c = reading.temp_c;
+            s_snapshot.pressure_hpa = reading.pres_hpa;
+            s_snapshot.humidity_pct = reading.humidity_pct;
+            s_snapshot.has_valid_data = true;
+            s_snapshot.last_valid_read_us = timestamp;
+            s_snapshot.sensor_online = true;
+        }
+
+        taskEXIT_CRITICAL(&s_snapshot_lock);
+
+        // log online-to-offline state transition
+        if (ret != ESP_OK && was_online)
+        {
+            ESP_LOGW(TAG, "BME280 went offline: (%s)", esp_err_to_name(ret));
+            was_online = false;
+        }
+
+        // log offline-to-online state transition
+        if (ret == ESP_OK && !was_online)
+        {
+            ESP_LOGI(TAG, "BME280 online.");
+            was_online = true;
+        }
+
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(CONFIG_TELEMETRY_POLL_PERIOD_MS));
+    }
+}
 
 // ***************************************************************
 // ********************* API IMPLEMENTATIONS *********************
@@ -52,11 +107,6 @@ esp_err_t telemetry_manager_init(void)
 
     s_initialized = true;
     return ESP_OK;
-}
-
-void telemetry_task(void *arg)
-{
-    return;
 }
 
 esp_err_t telemetry_manager_start(void)

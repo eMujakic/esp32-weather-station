@@ -1,0 +1,7 @@
+menu "Telemetry Configuration"
+    config TELEMETRY_POLL_PERIOD_MS
+        int "Sensor polling period in ms"
+        range 500 300000
+        default 5000
+    
+endmenu
