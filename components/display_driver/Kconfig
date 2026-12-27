@@ -1,0 +1,47 @@
+menu "Display Driver (ST7735)"
+
+    config DISPLAY_BL_GPIO
+        int "Display Backlight GPIO (-1 if tied to 3V3)"
+        default 4
+
+    config DISPLAY_CS_GPIO
+        int "Display CS GPIO"
+        default 5
+
+    config DISPLAY_DC_GPIO
+        int "Display DC (A0) GPIO"
+        default 16
+
+    config DISPLAY_RST_GPIO
+        int "Display RST GPIO (-1 if tied to EN/3V3)"
+        default 17
+
+    config DISPLAY_BL_ACTIVE_HIGH
+        bool "Backlight is active high"
+        default y
+        depends on DISPLAY_BL_GPIO >= 0
+
+    config DISPLAY_SPI_CLOCK_MHZ
+        int "SPI pixel clock (MHz)"
+        range 1 40
+        default 20
+
+    config DISPLAY_GAP_X
+        int "X pixel offset (gap)"
+        range 0 16
+        default 0
+        help
+            Some ST7735 modules require a 1-2px X offset to avoid garbage at the edge.
+
+    config DISPLAY_GAP_Y
+        int "Y pixel offset (gap)"
+        range 0 16
+        default 0
+        help
+            Some ST7735 modules require a 1-2px Y offset to avoid garbage at the edge.
+
+    config DISPLAY_INVERT_COLOR
+        bool "Invert display colors"
+        default n
+
+endmenu
