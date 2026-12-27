@@ -6,6 +6,7 @@
 #include "esp_log.h"
 #include "esp_check.h"
 #include "board_manager.h"
+#include "sdkconfig.h"
 
 // tag for logging
 static const char *TAG = "SENSOR_MANAGER";

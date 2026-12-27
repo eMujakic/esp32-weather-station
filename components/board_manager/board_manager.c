@@ -6,6 +6,7 @@
 #include "esp_check.h"
 #include "driver/spi_master.h"
 #include "driver/gpio.h"
+#include "sdkconfig.h"
 
 #ifdef CONFIG_BOARD_I2C_INTERNAL_PULLUPS
     #define BOARD_I2C_PULLUP_MODE GPIO_PULLUP_ENABLE

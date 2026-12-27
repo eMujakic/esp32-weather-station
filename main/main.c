@@ -26,4 +26,7 @@ void app_main(void)
 
     // initialize telemetry manager component
     ESP_ERROR_CHECK(telemetry_manager_init());
+
+    // spawn telemetry polling task
+    ESP_ERROR_CHECK(telemetry_manager_start());
 }
