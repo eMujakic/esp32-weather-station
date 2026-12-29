@@ -243,6 +243,34 @@ esp_err_t display_driver_fill_screen(uint16_t color)
     return ESP_OK;
 }
 
+esp_err_t display_driver_get_panel_handle(esp_lcd_panel_handle_t *panel_handle)
+{
+    ESP_RETURN_ON_FALSE(panel_handle != NULL, ESP_ERR_INVALID_ARG,
+        TAG, "panel_handle pointer is NULL.");
+
+    ESP_RETURN_ON_FALSE(s_initialized, ESP_ERR_INVALID_STATE,
+        TAG, "Display driver not initialized.");
+
+    *panel_handle = s_panel_handle;
+
+    return ESP_OK;
+}
+
+
+esp_err_t display_driver_get_io_handle(esp_lcd_panel_io_handle_t *io_handle)
+{
+    ESP_RETURN_ON_FALSE(io_handle != NULL, ESP_ERR_INVALID_ARG,
+        TAG, "io_handle pointer is NULL.");
+
+    ESP_RETURN_ON_FALSE(s_initialized, ESP_ERR_INVALID_STATE,
+        TAG, "Display driver not initialized.");
+
+    *io_handle = s_io_handle;
+
+    return ESP_OK;
+}
+
+
 uint16_t display_driver_get_width(void)
 {
     return DISPLAY_WIDTH;

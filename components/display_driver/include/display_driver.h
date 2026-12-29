@@ -3,6 +3,7 @@
 #include "esp_err.h"
 #include <stdbool.h>
 #include <stdint.h>
+#include "esp_lcd_types.h"
 
 /*********************************************************************************
  * 							APIs supported by this module
@@ -33,6 +34,40 @@ extern "C" {
  * @warning Blocks for 500 ms via vTaskDelay() before enabling the backlight.
  *****************************************************************/
 esp_err_t display_driver_init(void);
+
+/*****************************************************************
+ * @brief Get the underlying esp_lcd panel handle.
+ *
+ * @param[out] panel_handle  Pointer to store the panel handle.
+ *
+ * @retval ESP_OK                 Handle retrieved successfully.
+ * @retval ESP_ERR_INVALID_ARG    panel_handle is NULL.
+ * @retval ESP_ERR_INVALID_STATE  Display driver has not been initialized.
+ *
+ * @pre  display_driver_init() must have been called successfully.
+ * @post *panel_handle contains the active esp_lcd panel handle on ESP_OK.
+ *
+ * @note Intended for graphics middleware (e.g., esp_lvgl_port). Callers
+ *       must not delete or free the returned handle.
+ *****************************************************************/
+esp_err_t display_driver_get_panel_handle(esp_lcd_panel_handle_t *panel_handle);
+
+/*****************************************************************
+ * @brief Get the underlying esp_lcd panel IO handle.
+ *
+ * @param[out] io_handle  Pointer to store the panel IO handle.
+ *
+ * @retval ESP_OK                 Handle retrieved successfully.
+ * @retval ESP_ERR_INVALID_ARG    io_handle is NULL.
+ * @retval ESP_ERR_INVALID_STATE  Display driver has not been initialized.
+ *
+ * @pre  display_driver_init() must have been called successfully.
+ * @post *io_handle contains the active esp_lcd panel IO handle on ESP_OK.
+ *
+ * @note Intended for graphics middleware (e.g., esp_lvgl_port). Callers
+ *       must not delete or free the returned handle.
+ *****************************************************************/
+esp_err_t display_driver_get_io_handle(esp_lcd_panel_io_handle_t *io_handle);
 
 /*****************************************************************
  * @brief Turn the display backlight on or off.
