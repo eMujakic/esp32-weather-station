@@ -302,3 +302,52 @@ esp_err_t display_driver_set_power(bool on)
     }
     return ESP_OK;
 }
+
+esp_err_t display_driver_deinit(void)
+{
+    if (!s_initialized)
+    {
+        return ESP_OK;
+    }
+
+    esp_err_t ret = ESP_OK;
+    esp_err_t err;
+
+    // turn off backlight and panel
+    err = display_driver_set_power(false);
+    if (err != ESP_OK)
+    {
+        ESP_LOGW(TAG, "Failed to power off display during deinit: (%s)", esp_err_to_name(err));
+        ret = err;
+    }
+
+    // delete panel handle
+    if (s_panel_handle != NULL)
+    {
+        err = esp_lcd_panel_del(s_panel_handle);
+        if (err != ESP_OK)
+        {
+            ESP_LOGE(TAG, "Failed to delete LCD panel handle: (%s)", esp_err_to_name(err));
+            if (ret == ESP_OK) ret = err;
+        }
+        s_panel_handle = NULL;
+    }
+    
+    // delete IO handle
+    if (s_io_handle != NULL)
+    {
+        err = esp_lcd_panel_io_del(s_io_handle);
+        if (err != ESP_OK)
+        {
+            ESP_LOGE(TAG, "Failed to delete LCD IO handle: (%s)", esp_err_to_name(err));
+            if (ret == ESP_OK) ret = err;
+        }
+        s_io_handle = NULL;
+    }
+
+    s_initialized = false;
+    s_spi_host = SPI_HOST_MAX;
+
+    ESP_LOGI(TAG, "Display driver deinitialized.");
+    return ret;
+}

@@ -167,6 +167,31 @@ uint16_t display_driver_get_height(void);
  *****************************************************************/
 esp_err_t display_driver_set_power(bool on);
 
+/*****************************************************************
+ * @brief Deinitialize the display driver and release panel resources.
+ *
+ * @details
+ * Turns off the backlight and LCD panel, deletes the esp_lcd panel and panel IO
+ * handles, and resets internal driver state. Performs best-effort cleanup so all
+ * resources are released even if an intermediate step fails.
+ *
+ * @retval ESP_OK  Display driver deinitialized successfully (or was not initialized).
+ * @retval other   First error code encountered from power-off or esp_lcd APIs.
+ *
+ * @pre  Any graphics middleware using the panel or IO handles (e.g., esp_lvgl_port)
+ *       must be deinitialized before calling this function.
+ * @post Display is powered off, internal handles are released, and the driver
+ *       is marked uninitialized.
+ *
+ * @note Safe to call multiple times or when uninitialized. Does not deinitialize
+ *       the shared SPI bus managed by board_manager, and leaves the backlight GPIO
+ *       driven in its off state.
+ *
+ * @warning Any handles previously obtained via display_driver_get_panel_handle()
+ *          or display_driver_get_io_handle() become invalid after this call.
+ *****************************************************************/
+esp_err_t display_driver_deinit(void);
+
 #ifdef __cplusplus
 }
 #endif
