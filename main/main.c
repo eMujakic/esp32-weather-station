@@ -4,6 +4,7 @@
 #include "esp_log.h"
 #include "telemetry_manager.h"
 #include "freertos/FreeRTOS.h"
+#include "display_driver.h"
 
 static const char *TAG = "MAIN";
 
@@ -27,6 +28,9 @@ void app_main(void)
 
     // initialize telemetry manager component
     ESP_ERROR_CHECK(telemetry_manager_init());
+
+    // initialize LCD
+    ESP_ERROR_CHECK(display_driver_init());
 
     // spawn telemetry polling task
     ESP_ERROR_CHECK(telemetry_manager_start());

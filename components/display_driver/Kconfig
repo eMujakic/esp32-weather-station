@@ -44,4 +44,15 @@ menu "Display Driver (ST7735)"
         bool "Invert display colors"
         default n
 
+    choice DISPLAY_COLOR_ORDER
+        prompt "Display color element order"
+        default DISPLAY_COLOR_ORDER_RGB
+
+        config DISPLAY_COLOR_ORDER_RGB
+            bool "RGB"
+
+        config DISPLAY_COLOR_ORDER_BGR
+            bool "BGR"
+    endchoice
+
 endmenu

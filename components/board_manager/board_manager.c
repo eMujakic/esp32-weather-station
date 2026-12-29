@@ -147,6 +147,7 @@ esp_err_t board_manager_init(void)
     return ESP_OK;
 }
 
+// todo, return esp_err_t and take pointer
 i2c_bus_handle_t board_manager_get_i2c_bus(void)
 {
     return i2c_bus_handle;
