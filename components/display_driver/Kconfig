@@ -1,5 +1,30 @@
 menu "Display Driver (ST7735)"
 
+    config DISPLAY_WIDTH
+        int "Display width in pixels"
+        default 128
+
+    config DISPLAY_HEIGHT
+        int "Display height in pixels"
+        default 160
+
+    choice DISPLAY_ORIENTATION
+        prompt "display orientation"
+        default DISPLAY_ORIENTATION_0
+
+        config DISPLAY_ORIENTATION_0
+            bool "0 degrees (portrait)"
+
+        config DISPLAY_ORIENTATION_90
+            bool "90 degrees (landscape)"
+
+        config DISPLAY_ORIENTATION_180
+            bool "180 degrees (portrait inverted)"
+        
+        config DISPLAY_ORIENTATION_270
+            bool "270 degrees (landscape inverted)"
+    endchoice
+
     config DISPLAY_BL_GPIO
         int "Display Backlight GPIO (-1 if tied to 3V3)"
         default 4

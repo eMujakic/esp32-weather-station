@@ -13,6 +13,21 @@
 #include "esp_check.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_attr.h"
+
+#define FILL_CHUNK_LINES 16
+
+#if defined(CONFIG_DISPLAY_ORIENTATION_90) || defined(CONFIG_DISPLAY_ORIENTATION_270)
+    #define DISPLAY_WIDTH   CONFIG_DISPLAY_HEIGHT
+    #define DISPLAY_HEIGHT  CONFIG_DISPLAY_WIDTH
+    #define DISPLAY_GAP_X   CONFIG_DISPLAY_GAP_Y
+    #define DISPLAY_GAP_Y   CONFIG_DISPLAY_GAP_X
+#else
+    #define DISPLAY_WIDTH   CONFIG_DISPLAY_WIDTH
+    #define DISPLAY_HEIGHT  CONFIG_DISPLAY_HEIGHT
+    #define DISPLAY_GAP_X   CONFIG_DISPLAY_GAP_X
+    #define DISPLAY_GAP_Y   CONFIG_DISPLAY_GAP_Y
+#endif
 
 // tag for logging
 static const char *TAG = "DISPLAY_DRIVER";
@@ -112,7 +127,7 @@ esp_err_t display_driver_init(void)
     if (ret != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to initialize panel IO.");
-        return ESP_FAIL;
+        return ret;
     }
 
     // ================== install ST7735 driver ==================
@@ -128,43 +143,112 @@ esp_err_t display_driver_init(void)
         .bits_per_pixel = 16,
     };
 
-    ret = esp_lcd_new_panel_st7735(s_io_handle, &panel_cfg, &s_panel_handle);
-    if (ret != ESP_OK)
-    {
-        ESP_LOGE(TAG, "ST7735 driver init failed.");
-
-        esp_lcd_panel_io_del(s_io_handle);
-        s_io_handle = NULL;
-
-        return ESP_FAIL;
-    }
+    ESP_GOTO_ON_ERROR(esp_lcd_new_panel_st7735(s_io_handle, &panel_cfg, &s_panel_handle),
+        err, TAG, "ST7735 driver init failed.");
 
     // ================== reset and initialize st7735 panel ==================
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel_handle), TAG, "Failed to reset LCD panel.");
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel_handle), TAG, "Failed to initialize LCD panel.");
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_reset(s_panel_handle), err, TAG, "Failed to reset LCD panel.");
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_init(s_panel_handle), err, TAG, "Failed to initialize LCD panel.");
 
     // ================== set gap ==================
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel_handle, CONFIG_DISPLAY_GAP_X, CONFIG_DISPLAY_GAP_Y),
-        TAG, "Failed to set panel gaps.");
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_set_gap(s_panel_handle, DISPLAY_GAP_X, DISPLAY_GAP_Y),
+        err, TAG, "Failed to set panel gaps.");
     
     // ================== set color inversion ==================
 #ifdef CONFIG_DISPLAY_INVERT_COLOR
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(s_panel_handle, true),
-        TAG, "Failed to set color inversion.");
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_invert_color(s_panel_handle, true),
+        err, TAG, "Failed to set color inversion.");
 #else
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(s_panel_handle, false),
-        TAG, "Failed to set color inversion.");
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_invert_color(s_panel_handle, false),
+        err, TAG, "Failed to set color inversion.");
 #endif
 
+    // ================== configure orientation ==================
+#if defined(CONFIG_DISPLAY_ORIENTATION_0)
+    bool swap_xy = false, mirror_x = false, mirror_y = false;
+#elif defined(CONFIG_DISPLAY_ORIENTATION_90)
+    bool swap_xy = true, mirror_x = true, mirror_y = false;
+#elif defined(CONFIG_DISPLAY_ORIENTATION_180)
+    bool swap_xy = false, mirror_x = true, mirror_y = true;
+#elif defined(CONFIG_DISPLAY_ORIENTATION_270)
+    bool swap_xy = true, mirror_x = false, mirror_y = true;
+#endif
+
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_swap_xy(s_panel_handle, swap_xy),
+        err, TAG, "Failed to set panel swap_xy.");
+
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_mirror(s_panel_handle, mirror_x, mirror_y),
+        err, TAG, "Failed to set panel mirror_x/mirror_y.");
+
     // ================== turn on display ==================
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(s_panel_handle, true),
-        TAG, "Failed to turn on display.");
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_disp_on_off(s_panel_handle, true),
+        err, TAG, "Failed to turn on display.");
     
     // ================== turn on backlight ==================
     vTaskDelay(500 / portTICK_PERIOD_MS);
     s_initialized = true;
-    display_driver_set_backlight(1);
+    display_driver_fill_screen(0x0000); // set screen to black
+    display_driver_set_backlight(true);
 
     ESP_LOGI(TAG, "Successfully initialized ST7735 LCD.");
     return ESP_OK;
+
+    err:
+        if(s_panel_handle)
+        {
+            esp_lcd_panel_del(s_panel_handle);
+            s_panel_handle = NULL;
+        }
+        if(s_io_handle)
+        {
+            esp_lcd_panel_io_del(s_io_handle);
+            s_io_handle = NULL;
+        }
+        s_initialized = false;
+    return ret;
+}
+
+esp_err_t display_driver_fill_screen(uint16_t color)
+{
+    if (!s_initialized)
+    {
+        ESP_LOGW(TAG, "Display driver not initialized in display_driver_fill_screen().");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    // dma capable buffer
+    static DMA_ATTR uint16_t s_buf[DISPLAY_WIDTH * FILL_CHUNK_LINES];
+
+    // make bytes big-endian
+    uint16_t swapped_color = (uint16_t) ((color >> 8) | (color << 8));
+
+    // fill buffer
+    for (size_t i = 0; i < (DISPLAY_WIDTH * FILL_CHUNK_LINES); i++)
+    {
+        s_buf[i] = swapped_color;
+    }
+
+    // draw screen
+    for (int i = 0; i < DISPLAY_HEIGHT; i+= FILL_CHUNK_LINES)
+    {
+        int lines = DISPLAY_HEIGHT - i;
+
+        if (lines > FILL_CHUNK_LINES)
+            lines = FILL_CHUNK_LINES;
+        
+        ESP_RETURN_ON_ERROR(esp_lcd_panel_draw_bitmap(s_panel_handle, 0, i, DISPLAY_WIDTH,
+            i + lines, s_buf), TAG, "Failed to draw bitmap.");
+    }
+
+    return ESP_OK;
+}
+
+uint16_t display_driver_get_width(void)
+{
+    return DISPLAY_WIDTH;
+}
+
+uint16_t display_driver_get_height(void)
+{
+    return DISPLAY_HEIGHT;
 }
