@@ -40,6 +40,8 @@ static spi_host_device_t s_spi_host = SPI_HOST_MAX;
 static esp_lcd_panel_io_handle_t s_io_handle = NULL;
 static esp_lcd_panel_handle_t s_panel_handle = NULL;
 
+static display_driver_rotation_t s_rotation;
+
 // ************ End Global Data ****************
 
 // ********************************************************************
@@ -49,6 +51,13 @@ static esp_lcd_panel_handle_t s_panel_handle = NULL;
 static esp_err_t display_backlight_init(void)
 {
 #if CONFIG_DISPLAY_BL_GPIO >= 0
+
+#ifdef CONFIG_DISPLAY_BL_ACTIVE_HIGH
+    gpio_set_level(CONFIG_DISPLAY_BL_GPIO, 0);
+#else
+    gpio_set_level(CONFIG_DISPLAY_BL_GPIO, 1);
+#endif
+
     gpio_config_t bk_gpio_config = {
         .mode = GPIO_MODE_OUTPUT,
         .pin_bit_mask = 1ULL << CONFIG_DISPLAY_BL_GPIO
@@ -97,7 +106,7 @@ esp_err_t display_driver_init(void)
     if (ret != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to initialize backlight GPIO.");
-        return ESP_FAIL;
+        return ret;
     }
 
     // ================== get SPI bus from board_manager ==================
@@ -121,14 +130,8 @@ esp_err_t display_driver_init(void)
         .trans_queue_depth  = 10,
     };
 
-    ret = esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)s_spi_host,
-        &io_cfg, &s_io_handle);
-
-    if (ret != ESP_OK)
-    {
-        ESP_LOGE(TAG, "Failed to initialize panel IO.");
-        return ret;
-    }
+    ESP_GOTO_ON_ERROR(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)s_spi_host, &io_cfg, &s_io_handle),
+        err, TAG, "Failed to initialize panel IO.");
 
     // ================== install ST7735 driver ==================
     const esp_lcd_panel_dev_config_t panel_cfg = 
@@ -165,19 +168,19 @@ esp_err_t display_driver_init(void)
 
     // ================== configure orientation ==================
 #if defined(CONFIG_DISPLAY_ORIENTATION_0)
-    bool swap_xy = false, mirror_x = false, mirror_y = false;
+    s_rotation.swap_xy = false, s_rotation.mirror_x = false, s_rotation.mirror_y = false;
 #elif defined(CONFIG_DISPLAY_ORIENTATION_90)
-    bool swap_xy = true, mirror_x = true, mirror_y = false;
+    s_rotation.swap_xy = true, s_rotation.mirror_x = true, s_rotation.mirror_y = false;
 #elif defined(CONFIG_DISPLAY_ORIENTATION_180)
-    bool swap_xy = false, mirror_x = true, mirror_y = true;
+    s_rotation.swap_xy = false, s_rotation.mirror_x = true, s_rotation.mirror_y = true;
 #elif defined(CONFIG_DISPLAY_ORIENTATION_270)
-    bool swap_xy = true, mirror_x = false, mirror_y = true;
+    s_rotation.swap_xy = true, s_rotation.mirror_x = false, s_rotation.mirror_y = true;
 #endif
 
-    ESP_GOTO_ON_ERROR(esp_lcd_panel_swap_xy(s_panel_handle, swap_xy),
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_swap_xy(s_panel_handle, s_rotation.swap_xy),
         err, TAG, "Failed to set panel swap_xy.");
 
-    ESP_GOTO_ON_ERROR(esp_lcd_panel_mirror(s_panel_handle, mirror_x, mirror_y),
+    ESP_GOTO_ON_ERROR(esp_lcd_panel_mirror(s_panel_handle, s_rotation.mirror_x, s_rotation.mirror_y),
         err, TAG, "Failed to set panel mirror_x/mirror_y.");
 
     // ================== turn on display ==================
@@ -205,6 +208,7 @@ esp_err_t display_driver_init(void)
             s_io_handle = NULL;
         }
         s_initialized = false;
+        s_spi_host = SPI_HOST_MAX;
     return ret;
 }
 
@@ -350,4 +354,17 @@ esp_err_t display_driver_deinit(void)
 
     ESP_LOGI(TAG, "Display driver deinitialized.");
     return ret;
+}
+
+esp_err_t display_driver_get_rotation(display_driver_rotation_t *rotation)
+{
+    ESP_RETURN_ON_FALSE(s_initialized, ESP_ERR_INVALID_STATE,
+        TAG, "Display driver not initialized.");
+
+    ESP_RETURN_ON_FALSE(rotation != NULL, ESP_ERR_INVALID_ARG,
+        TAG, "NULL pointer passed to display_driver_get_rotation().");
+
+    *rotation = s_rotation;
+
+    return ESP_OK;
 }

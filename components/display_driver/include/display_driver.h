@@ -5,6 +5,13 @@
 #include <stdint.h>
 #include "esp_lcd_types.h"
 
+typedef struct
+{
+    bool swap_xy;
+    bool mirror_x;
+    bool mirror_y;
+} display_driver_rotation_t;
+
 /*********************************************************************************
  * 							APIs supported by this module
  * 					Check function definitions for more information
@@ -191,6 +198,28 @@ esp_err_t display_driver_set_power(bool on);
  *          or display_driver_get_io_handle() become invalid after this call.
  *****************************************************************/
 esp_err_t display_driver_deinit(void);
+
+/*****************************************************************
+ * @brief Get the active display rotation configuration.
+ *
+ * @details
+ * Retrieves the display orientation flags (swap_xy, mirror_x, and
+ * mirror_y) that were configured during display_driver_init() based
+ * on the Kconfig orientation setting.
+ *
+ * @param[out] rotation     Pointer to a display_driver_rotation_t struct
+ *                          to populate with the current rotation settings.
+ *
+ * @retval ESP_OK                  Rotation settings retrieved successfully.
+ * @retval ESP_ERR_INVALID_STATE   Display driver is not initialized.
+ * @retval ESP_ERR_INVALID_ARG     rotation is NULL.
+ *
+ * @pre  display_driver_init() must have completed successfully, and
+ *       rotation must point to a valid display_driver_rotation_t object.
+ * @post On ESP_OK, *rotation holds the active swap_xy, mirror_x,
+ *       and mirror_y values. On error, *rotation is left unmodified.
+ *****************************************************************/
+esp_err_t display_driver_get_rotation(display_driver_rotation_t *rotation);
 
 #ifdef __cplusplus
 }
