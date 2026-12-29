@@ -1,6 +1,6 @@
 idf_component_register(
     SRCS "input_manager.c"
     INCLUDE_DIRS "./include"
-    REQUIRES
-    PRIV_REQUIRES
+    REQUIRES esp_event
+    PRIV_REQUIRES esp_driver_pcnt driver
 )

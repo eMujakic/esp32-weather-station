@@ -5,6 +5,9 @@
 #include "telemetry_manager.h"
 #include "freertos/FreeRTOS.h"
 #include "display_driver.h"
+#include "input_manager.h"
+#include "esp_event.h"
+#include <stdint.h>
 
 static const char *TAG = "MAIN";
 
@@ -19,6 +22,26 @@ static void app_init_flash(void)
     ESP_ERROR_CHECK(err);
 }
 
+static void on_input(void *arg,
+                     esp_event_base_t base,
+                     int32_t id,
+                     void *data)
+{
+    (void)arg;
+    (void)base;
+    (void)data;
+
+    switch((input_event_id_t)id)
+    {
+        case INPUT_EVENT_ENC_CW:
+            ESP_LOGI(TAG, "Encoder: CW");
+            break;
+        case INPUT_EVENT_ENC_CCW:
+            ESP_LOGI(TAG, "Encoder: CCW");
+            break;
+    }
+}
+
 void app_main(void)
 {
     app_init_flash();
@@ -31,6 +54,13 @@ void app_main(void)
 
     // initialize LCD
     ESP_ERROR_CHECK(display_driver_init());
+
+    // create default event loop
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+
+    // register callback and initialize input manager
+    ESP_ERROR_CHECK(esp_event_handler_register(INPUT_EVENT, ESP_EVENT_ANY_ID, on_input, NULL));
+    ESP_ERROR_CHECK(input_manager_init());
 
     // spawn telemetry polling task
     ESP_ERROR_CHECK(telemetry_manager_start());

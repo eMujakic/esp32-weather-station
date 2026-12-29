@@ -17,6 +17,20 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 0.1.1
+  espressif/button:
+    component_hash: 26345e8700d3c6435925f9a8f246d224f9c1b99f937c243fe400844eec514b4a
+    dependencies:
+    - name: espressif/cmake_utilities
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
+    - name: idf
+      require: private
+      version: '>=4.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 4.2.3
   espressif/cmake_utilities:
     component_hash: 351350613ceafba240b761b4ea991e0f231ac7a9f59a9ee901f751bddc0bb18f
     dependencies:
@@ -54,9 +68,10 @@ dependencies:
     version: 2.0.0
 direct_dependencies:
 - espressif/bme280
+- espressif/button
 - espressif/i2c_bus
 - idf
 - waveshare/esp_lcd_st7735
-manifest_hash: 9b2e6007878043120662e05b69f14e32499352d563b015c4512b7b1d64319f71
+manifest_hash: 4a71f86dd87151122fcf7432dfe3e7d25109aeb4f3fdcdb8ad2830ee880b1cc6
 target: esp32s3
 version: 3.0.0

@@ -1,0 +1,19 @@
+menu "Input Configuration (EC11)"
+
+    config INPUT_ENC_A_GPIO
+        int "encoder channel A gpio pin"
+        default 6
+
+    config INPUT_ENC_B_GPIO
+        int "encoder channel B gpio pin"
+        default 7
+
+    config INPUT_ENABLE_INTERNAL_PULLUPS
+        bool "enable/disable internal pullups"
+        default n
+
+    config INPUT_COUNTS_PER_DETENT
+        int "counts per detent (click)"
+        default 4
+    
+endmenu
