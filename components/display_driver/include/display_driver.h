@@ -145,6 +145,27 @@ uint16_t display_driver_get_width(void);
  *****************************************************************/
 uint16_t display_driver_get_height(void);
 
+/*****************************************************************
+ * @brief Turn the display panel and backlight on or off.
+ *
+ * @details
+ * Sequences the panel display state and backlight to avoid visual artifacts:
+ * when turning on, the LCD panel is enabled before the backlight; when turning
+ * off, the backlight is disabled before the LCD panel.
+ *
+ * @param[in] on  true to turn the display and backlight on; false to turn them off.
+ *
+ * @retval ESP_OK                 Display power state updated successfully.
+ * @retval ESP_ERR_INVALID_STATE  Display driver has not been initialized.
+ * @retval other                  Error code propagated from esp_lcd or GPIO APIs.
+ *
+ * @pre  display_driver_init() must have been called successfully.
+ * @post Display panel and backlight (if configured) reflect the requested state on ESP_OK.
+ *
+ * @note If the backlight GPIO is disabled in Kconfig (CONFIG_DISPLAY_BL_GPIO < 0),
+ *       only the LCD panel display state is changed.
+ *****************************************************************/
+esp_err_t display_driver_set_power(bool on);
 
 #ifdef __cplusplus
 }

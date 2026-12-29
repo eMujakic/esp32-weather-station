@@ -280,3 +280,25 @@ uint16_t display_driver_get_height(void)
 {
     return DISPLAY_HEIGHT;
 }
+
+esp_err_t display_driver_set_power(bool on)
+{
+    ESP_RETURN_ON_FALSE(s_initialized, ESP_ERR_INVALID_STATE,
+        TAG, "Display driver not initialized.");
+
+    if (on)
+    {
+        ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(s_panel_handle, true),
+        TAG, "Failed to enable LCD power.");
+        ESP_RETURN_ON_ERROR(display_driver_set_backlight(true), TAG,
+        "Failed to enable backlight.");
+    }
+    else
+    {
+        ESP_RETURN_ON_ERROR(display_driver_set_backlight(false), TAG,
+        "Failed to disable backlight.");
+        ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(s_panel_handle, false),
+        TAG, "Failed to disable LCD power.");
+    }
+    return ESP_OK;
+}
