@@ -202,3 +202,82 @@ esp_err_t wifi_manager_init(void)
 
         return ret;
 }
+
+esp_err_t wifi_manager_deinit(void)
+{
+    if (!s_initialized)
+    {
+        ESP_LOGW(TAG, "wifi_manager not initialized in deinit.");
+        return ESP_OK;
+    }
+
+    esp_err_t ret = ESP_OK;
+    esp_err_t err;
+
+    // ============= unregistering handlers =============
+    if (s_wifi_handler)
+        {
+            err = esp_event_handler_instance_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID,
+            s_wifi_handler);
+            if (err != ESP_OK)
+            {
+                ESP_LOGE(TAG, "Failed to unregister WiFi event handler: %s", esp_err_to_name(err));
+                if (ret == ESP_OK) ret = err;
+            }
+            s_wifi_handler = NULL;
+        }
+            
+    if (s_ip_handler)
+        {
+            err = esp_event_handler_instance_unregister(IP_EVENT, ESP_EVENT_ANY_ID,
+            s_ip_handler);
+            if (err != ESP_OK)
+            {
+                ESP_LOGE(TAG, "Failed to unregister IP event handler: %s", esp_err_to_name(err));
+                if (ret == ESP_OK) ret = err;
+            }
+            s_ip_handler = NULL;
+        }
+    
+    // ============= stop WiFi =============
+    err = esp_wifi_stop();
+    if (err != ESP_OK)
+    {
+        ESP_LOGE(TAG, "Failed to stop WiFi: %s", esp_err_to_name(err));
+        if (ret == ESP_OK) ret = err;
+    }
+
+    // ============= deinit wifi =============
+    err = esp_wifi_deinit();
+    if (err != ESP_OK)
+    {
+        ESP_LOGE(TAG, "Failed to deinit WiFi driver: %s", esp_err_to_name(err));
+        if (ret == ESP_OK) ret = err;
+    }
+
+    // ============= destroy wifi network interface =============
+    if (s_wifi_sta_netif)
+    {
+        esp_netif_destroy_default_wifi(s_wifi_sta_netif);
+        s_wifi_sta_netif = NULL;
+    }
+
+    // ============= delete event group =============
+    if (s_wifi_event_group)
+        {
+            vEventGroupDelete(s_wifi_event_group);
+            s_wifi_event_group = NULL;
+        }
+
+    // disable status LED
+#if CONFIG_WIFI_STATUS_LED >= 0
+    gpio_set_level(CONFIG_WIFI_STATUS_LED, 0);
+#endif
+
+    if (ret == ESP_OK)
+    {
+        ESP_LOGI(TAG, "Successfully deinitialized wifi_manager.");
+    }
+    s_initialized = false;
+    return ret;
+}

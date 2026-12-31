@@ -60,7 +60,34 @@ extern "C" {
  *****************************************************************/
 esp_err_t wifi_manager_init(void);
 
-// doxy
+/*****************************************************************
+ * @brief Stops the WiFi station and releases all WiFi manager resources.
+ *
+ * @details
+ * Performs a best-effort teardown of the WiFi manager: unregisters the
+ * WiFi and IP event handlers, stops and deinitializes the ESP-IDF WiFi
+ * driver, destroys the default STA network interface, deletes the
+ * internal FreeRTOS event group, and drives the optional status LED low.
+ * All cleanup steps are attempted even if an earlier step fails, and
+ * the first error encountered is returned.
+ *
+ * @retval ESP_OK               Deinitialization succeeded, or not initialized.
+ * @retval ESP_ERR_WIFI_*       Error propagated from `esp_wifi_stop()` or `esp_wifi_deinit()`.
+ * @retval ESP_ERR_INVALID_ARG  Failed to unregister an event handler instance.
+ *
+ * @pre  No tasks should be actively waiting on the WiFi manager's internal
+ *       event group or calling other WiFi manager APIs concurrently.
+ * @post The manager is marked uninitialized, all internal handles and
+ *       resources are freed, and the status LED (if enabled) is driven low.
+ *       `wifi_manager_init()` may be called again afterward.
+ *
+ * @note Safe to call multiple times or when not initialized; logs a warning
+ *       and returns `ESP_OK`. Does not deinitialize NVS flash, `esp_netif`,
+ *       or the default system event loop.
+ *
+ * @warning Not thread-safe. Deleting the internal event group while another
+ *          task is blocked on it results in undefined FreeRTOS behavior.
+ *****************************************************************/
 esp_err_t wifi_manager_deinit(void);
 
 // doxy
