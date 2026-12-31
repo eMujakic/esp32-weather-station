@@ -1,0 +1,10 @@
+menu "Wifi Configuration"
+
+    config WIFI_STATUS_LED
+        int "wifi status led gpio pin"
+        range -1 48
+        default 10
+        help
+            If not connected, select -1
+    
+endmenu

@@ -1,13 +1,16 @@
 #include "nvs_flash.h"
 #include "esp_err.h"
-#include "board_manager.h"
 #include "esp_log.h"
-#include "telemetry_manager.h"
 #include "freertos/FreeRTOS.h"
-#include "display_driver.h"
-#include "input_manager.h"
 #include "esp_event.h"
 #include <stdint.h>
+#include "esp_netif.h"
+
+#include "board_manager.h"
+#include "telemetry_manager.h"
+#include "display_driver.h"
+#include "input_manager.h"
+#include "wifi_manager.h"
 
 static const char *TAG = "MAIN";
 
@@ -61,6 +64,12 @@ void app_main(void)
     // register callback and initialize input manager
     ESP_ERROR_CHECK(esp_event_handler_register(INPUT_EVENT, ESP_EVENT_ANY_ID, on_input, NULL));
     ESP_ERROR_CHECK(input_manager_init());
+
+    // initialize network interface
+    ESP_ERROR_CHECK(esp_netif_init());
+
+    // initialize wifi_manager
+    ESP_ERROR_CHECK(wifi_manager_init());
 
     // spawn telemetry polling task
     ESP_ERROR_CHECK(telemetry_manager_start());
